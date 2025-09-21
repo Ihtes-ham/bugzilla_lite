@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Issue - {{ project.name }}{% endblock %}
+
+{% block content %}
+    <h2 class="mb-4">Create New Issue for <strong>{{ project.name }}</strong></h2>
+
+    <form method="POST" enctype="multipart/form-data" class="w-75">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="mb-3">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.errors %}
+                    <div class="text-danger">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-success">Submit</button>
+        <a href="{% url 'project_details' project.id %}" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+{% endblock %}

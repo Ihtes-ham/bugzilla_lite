@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ request.user.username }}'s Profile - BugZilla Lite{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card-modern p-4">
+            <div class="text-center mb-4">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="Profile Picture" class="rounded-circle mb-3" style="width: 120px; height: 120px; object-fit: cover; border: 3px solid var(--border-color);">
+                {% else %}
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle text-muted" style="font-size: 5rem;"></i>
+                    </div>
+                {% endif %}
+                <h4 class="mb-1">{{ request.user.username }}</h4>
+                {% if profile.bio %}
+                    <p class="text-muted mb-0">{{ profile.bio }}</p>
+                {% else %}
+                    <p class="text-muted mb-0"><em>No bio added yet</em></p>
+                {% endif %}
+            </div>
+
+            <div class="row g-4 text-center">
+                <div class="col-6">
+                    <div class="p-3 rounded" style="background: rgba(15, 23, 42, 0.4);">
+                        <div class="h3 mb-1">{{ request.user.created_issues.count }}</div>
+                        <div class="text-muted">Issues Created</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 rounded" style="background: rgba(15, 23, 42, 0.4);">
+                        <div class="h3 mb-1">{{ request.user.assigned_issues.count }}</div>
+                        <div class="text-muted">Assigned Issues</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'update_profile' %}" class="btn btn-primary">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </a>
+                <a href="{% url 'user_dashboard' %}" class="btn btn-outline-light ms-2">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Projects - BugZilla Lite{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">Projects</h4>
+        <p class="text-muted mb-0">Manage and track your projects</p>
+    </div>
+    <a href="{% url 'project_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> New Project
+    </a>
+</div>
+
+<div class="row g-4">
+    {% for project in projects %}
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="card-modern h-100 p-3">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="mb-1">
+                            <a href="{% url 'project_details' project.id %}" class="text-reset text-decoration-none">
+                                {{ project.name }}
+                            </a>
+                        </h5>
+                        <p class="text-muted small mb-0">{{ project.description|truncatechars:120 }}</p>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-secondary">
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary me-2">{{ project.issue_set.count }} issues</span>
+                        <small class="text-muted">Created {{ project.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    <a href="{% url 'project_details' project.id %}" class="btn btn-sm btn-outline-light">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <div class="mb-3">
+                    <i class="fas fa-folder-open text-muted" style="font-size: 3rem;"></i>
+                </div>
+                <h5>No projects yet</h5>
+                <p class="text-muted">Create your first project to start tracking issues</p>
+                <a href="{% url 'project_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i> Create Project
+                </a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

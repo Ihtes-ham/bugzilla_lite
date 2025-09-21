@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.name }} - BugZilla Lite{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h4 class="mb-1">{{ project.name }}</h4>
+        <p class="text-muted mb-0">{{ project.description }}</p>
+    </div>
+    <a href="{% url 'create_issue' project.id %}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i> New Issue
+    </a>
+</div>
+
+<!-- Search and Filter -->
+<div class="card-modern p-3 mb-4">
+    <form method="get" class="row g-2">
+        <div class="col-12 col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-secondary">
+                    <i class="fas fa-search text-muted"></i>
+                </span>
+                <input type="text" name="q" class="form-control" placeholder="Search issues..." value="{{ query }}">
+            </div>
+        </div>
+        <div class="col-8 col-md-4">
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                {% for key, value in Issue.STATUS_CHOICES %}
+                    <option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-4 col-md-2">
+            <button type="submit" class="btn btn-outline-light w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<!-- Issues List -->
+<div class="issues-list">
+    {% for issue in issues %}
+        <div class="card-modern p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h5 class="mb-1">{{ issue.title }}</h5>
+                    <div class="text-muted small">
+                        Reported by {{ issue.created_by.username }} · {{ issue.created_at|date:"M d, Y H:i" }}
+                    </div>
+                </div>
+                <span class="badge bg-{{ issue.status }} px-3 py-2">{{ issue.get_status_display }}</span>
+            </div>
+
+            {% if issue.screenshot %}
+                <div class="mb-3">
+                    <img src="{{ issue.screenshot.url }}" alt="Screenshot" class="img-fluid rounded" style="max-height: 200px; object-fit: cover;">
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                {{ issue.description|linebreaks }}
+            </div>
+
+            <!-- Status Update -->
+            <form action="{% url 'update_issue_status' issue.id %}" method="POST" class="mb-4">
+                {% csrf_token %}
+                <div class="input-group" style="width: auto;">
+                    <span class="input-group-text bg-transparent border-secondary">Status</span>
+                    <select name="status" class="form-select" onchange="this.form.submit()" style="max-width: 200px;">
+                        {% for key, value in issue.STATUS_CHOICES %}
+                            <option value="{{ key }}" {% if issue.status == key %}selected{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+
+            <!-- Comments Section -->
+            <div class="comments-section">
+                <h6 class="mb-3">
+                    <i class="fas fa-comments text-muted me-2"></i>
+                    Comments
+                </h6>
+
+                {% for comment in issue.comments.all %}
+                    <div class="comment mb-3">
+                        <div class="d-flex align-items-start">
+                            {% if comment.author.profile.avatar %}
+                                <img src="{{ comment.author.profile.avatar.url }}" alt="Avatar" class="rounded-circle me-2" width="32" height="32">
+                            {% else %}
+                                <i class="fas fa-user-circle fa-2x text-muted me-2"></i>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <strong>{{ comment.author.username }}</strong>
+                                        <small class="text-muted ms-2">{{ comment.created_at|date:"M d, Y H:i" }}</small>
+                                    </div>
+                                    {% if comment.author == user %}
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'edit_comment' comment.id %}" class="btn btn-outline-light">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'delete_comment' comment.id %}" class="btn btn-outline-danger" onclick="return confirm('Delete this comment?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="comment-body">{{ comment.body|linebreaks }}</div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No comments yet.</p>
+                {% endfor %}
+
+                <!-- Add Comment Form -->
+                {% if user.is_authenticated %}
+                    <form method="POST" class="mt-4">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <textarea name="body" class="form-control" rows="3" placeholder="Add a comment..."></textarea>
+                            <input type="hidden" name="issue_id" value="{{ issue.id }}">
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-2">
+                            <i class="fas fa-paper-plane me-1"></i> Add Comment
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">
+                        Please <a href="{% url 'login' %}" class="alert-link">login</a> to comment.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="text-center py-5">
+            <div class="mb-3">
+                <i class="fas fa-clipboard-list text-muted" style="font-size: 3rem;"></i>
+            </div>
+            <h5>No issues found</h5>
+            <p class="text-muted">Create your first issue to start tracking problems</p>
+            <a href="{% url 'create_issue' project.id %}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i> Create Issue
+            </a>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if issues.has_other_pages %}
+    <nav class="mt-4" aria-label="Issues pagination">
+        <ul class="pagination justify-content-center">
+            {% if issues.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ issues.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+            {% endif %}
+
+            <li class="page-item disabled">
+                <span class="page-link">Page {{ issues.number }} of {{ issues.paginator.num_pages }}</span>
+            </li>
+
+            {% if issues.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ issues.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

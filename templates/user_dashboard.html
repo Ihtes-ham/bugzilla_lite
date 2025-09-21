@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Dashboard - BugZilla Lite{% endblock %}
+
+{% block content %}
+
+<h2>Hello, {{ user.username }} 👋</h2>
+
+<hr>
+<h3>🛠 Your Reported Issues</h3>
+<ul>
+    {% for issue in reported_issues %}
+        <li>
+            <a href="{% url 'project_details' issue.project.id %}">{{ issue.title }}</a> - {{ issue.get_status_display }}
+        </li>
+    {% empty %}
+        <li>
+            You haven’t reported any issues yet.
+        </li>
+    {% endfor %}
+</ul>
+
+<hr>
+<h4>💬 Your Comments</h4>
+<ul>
+    {% for comment in comments %}
+        <li>
+            On <strong>{{ comment.issue.title }}</strong>:<br>
+            {{ comment.body|truncatewords:10 }}...
+        </li>
+    {% empty %}
+        <li>
+            You haven’t commented on anything yet.
+        </li>
+    {% endfor %}
+</ul>
+
+<!-- Optional nav link: move this outside the list -->
+<hr>
+<p>
+    <a class="nav-link" href="{% url 'user_dashboard' %}">🔙 Back to Dashboard</a>
+</p>
+
+{% endblock %}
